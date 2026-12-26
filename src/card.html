@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>The Legend of Jade</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #e9dcc0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+  body > * { position: fixed; pointer-events: none; }
+  .sky { inset: 0; }
+  #silk { background: radial-gradient(ellipse 90% 60% at 50% 40%, #f8f2e2 0%, #e6dbc2 55%, #b8a888 100%); }
+  #ink { opacity: 0; background: radial-gradient(ellipse 80% 52% at 50% 40%, #e3dccb 0%, #a39e90 48%, #3b3a36 100%); }
+  #cold { opacity: 0; background: radial-gradient(ellipse 90% 60% at 50% 40%, #eff3ee 0%, #b9c8c4 55%, #6f8784 100%); }
+  #warm { opacity: 0; background: radial-gradient(ellipse 90% 60% at 50% 42%, #fbf0d0 0%, #e2bd76 50%, #a8512f 100%); }
+  #c { inset: 0; width: 100%; height: 100%; }
+  #line { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }                 /* for screen readers; the tablet shows the words */
+  #safe { padding-bottom: env(safe-area-inset-bottom); visibility: hidden; }
+  #hint { left: 0; top: 0; width: 0; height: 0; opacity: 0; transition: opacity .35s; }
+  #hint svg { position: absolute; left: -80px; top: -80px; width: 160px; height: 160px; overflow: visible; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+  #dash { transform-origin: 80px 80px; animation: turn 9s linear infinite; }
+  #hand { animation: press 1.25s ease-in-out infinite; }
+  @keyframes turn { to { transform: rotate(360deg); } }
+  @keyframes press { 0%, 100% { transform: translate(13px, 15px); } 45%, 55% { transform: translate(0, 0); } }
+</style>
+</head>
+<body>
+<div id="safe"></div><div id="silk" class="sky"></div><div id="ink" class="sky"></div><div id="cold" class="sky"></div><div id="warm" class="sky"></div>
+<canvas id="c" role="img" aria-label="A jade hero is carved from a mold-covered stone and acts out his birthday song"></canvas>
+<div id="line" aria-live="off"></div>
+<div id="hint" aria-hidden="true"><svg viewBox="0 0 160 160">
+  <circle id="dash" cx="80" cy="80" r="36" fill="none" stroke="#f8f2e2" stroke-width="5" stroke-dasharray="13 9.6" stroke-linecap="round"/>
+  <g id="hand"><path d="M80 80 c-5 0-8 4-8 8 v34 l-6-7 c-4-4-10-4-13-1 c-3 3-2 7 0 10 l20 27 c4 5 9 8 16 8 h12 c11 0 19-8 19-19 v-22 c0-5-3-8-7-8 c-3 0-5 1-6 3 c-1-4-4-6-7-6 c-3 0-5 1-6 3 c-1-3-3-5-6-5 v-17 c0-4-3-8-8-8 z" fill="#f8f2e2" stroke="#26231f" stroke-width="4" stroke-linejoin="round"/></g>
+</svg></div>
+<script id="audio" type="text/plain">__AUDIO__</script>
+<script>window.CARD = __DATA__;</script>
+<script>__SCRIPT__</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+node_modules/
+.venv/
+.DS_Store
+__pycache__/
+# already inside index.html
+song.mp3

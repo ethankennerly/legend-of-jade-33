@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "scripts": {
+    "build": ".venv/bin/python tools/build.py"
+  },
+  "devDependencies": {
+    "three": "0.188.0",
+    "esbuild": "0.28.2"
+  }
+}
