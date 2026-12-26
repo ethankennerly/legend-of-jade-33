@@ -27,7 +27,7 @@ Needs Google Chrome and ffmpeg. Pictures go to the folder you name.
     node tools/check.mjs index.html /tmp/jade pop
     node tools/check.mjs index.html /tmp/jade cost
 
-Letters `a` to `i` photograph scenes.
+Letters `a` to `k` photograph scenes.
 
 With an Android tablet connected by USB, this measures loading time and smoothness on it:
 

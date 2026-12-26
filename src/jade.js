@@ -200,7 +200,7 @@ export class Jade {
     this.smile.scale.set(big(seen(f[2]) * lerp(.5, 1, done)), big(lerp(.16, 1, done)), 1); this.smile.visible = f[2] > .36;
     const chew = fx.chew ? .6 + .5 * Math.abs(Math.sin(T * 14)) : 1; this.set.visible = f[3] > .36; this.set.scale.set(big(seen(f[3]) * chew), 1, 1);
     this.shout.visible = f[4] > .36; this.shout.scale.set(big(seen(f[4]) * lerp(.4, 1, done)), big(seen(f[4]) * lerp(.2, 1, done)), 1);
-    this.snow.forEach((s, i) => { const u = fx.snow || 0; s.visible = u > .02; s.scale.set(...[[.43, .47, .43], [.21, .12, .19], [.21, .12, .19]][i].map((v, j) => v * (j === 1 ? u : .55 + .45 * u) * 1.12)); });
+    this.snow.forEach((s, i) => { const u = fx.snow || 0; s.visible = u > .02; s.scale.set(...[[.43, .47, .43], [.21, .12, .19], [.21, .12, .19]][i].map((v, j) => v * (j === 1 ? (i ? u : .84 + .16 * u) : i ? .55 + .45 * u : .9 + .1 * u) * (1.12 + (i ? 0 : .12 * this.raw.head)))); });
     const power = fx.medal || 0; this.medal.visible = power > .02; this.medal.scale.setScalar(Math.max(.001, power)); this.medal.position.z = .36 + .05 * power;
     const glow = fx.glow || 0;
     LIGHT.uGlow.value.setRGB(1.0 * glow, .72 * glow, .2 * glow);

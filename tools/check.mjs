@@ -69,6 +69,8 @@ try {
     const sheets = Object.fromEntries(Object.entries(beats).map(([n, l]) => [n, l.map(b => [3, .482 + b * 60 / 115, n === "a" ? 3 : 6])]));
     sheets.g = [[0, 0, 0], [1, 0, 0], [2, 0, 0], ...[96, 97, 98, 99.5, 100, 101.2, 104].map(b => [3, .482 + b * 60 / 115, 6])];
     sheets.i = [23.2, 26, 104.8, 105.3, 142.6, 143.4, 14.6, 185.4, 249, 73.2].map(b => [3, .482 + b * 60 / 115, 6]);      // the wall, the guitar swung round, and arrivals half way
+    sheets.j = [218, 218.25, 218.5, 218.75, 219, 219.5, 26, 75, 104, 168].map(b => [3, .482 + b * 60 / 115, 6]);      // one stroke of the mop, and dark polished pieces
+    sheets.k = [69, 71, 73, 75, 77, 69, 71, 73, 75, 77].map((b, i) => [3, .482 + b * 60 / 115, i < 5 ? 0 : 6]);      // snow settling on rough and polished stone
     sheets.h = [177.5, 178, 160, 170, 220, 309, 310, 338, 341.5, 352].map(b => [3, .482 + b * 60 / 115, 6]);      // consecutive frames of two moves
     const s = mode;
     for (const [i, [p, T, n]] of sheets[s].entries()) { await ev(`card.still(${p}, ${T}, ${n})`); await sleep(150); await shot(`${s}-${i}.jpg`); }

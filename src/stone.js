@@ -81,7 +81,7 @@ void main() {
   vec3 c = body * (uSun * clamp(dot(N, L) * .86 + .14, 0., 1.) + mix(vec3(.17, .12, .1), vec3(.42, .43, .46), N.y * .5 + .5) + uFill * max(dot(N, vec3(.37, .37, .85)), 0.));
   c *= .74 + .26 * smoothstep(-.1, .5, vW.y);
   float lit = max(dot(N, H), 0.); lit *= lit; lit *= lit; lit *= lit; float sharp = lit * lit; sharp *= sharp; sharp *= sharp;
-  c += shine * (uSun * (.75 * sharp + .07 * lit) + mix(vec3(.09, .055, .04), vec3(.95, .92, .86), smoothstep(-.15, .6, R.y)) * (.035 + .42 * rim * rim) + .3 * smoothstep(.95, .965, dot(R, vec3(.62, .5, .6))));
+  c += shine * (uSun * (.75 * sharp + .07 * lit) + mix(vec3(.09, .055, .04), vec3(.95, .92, .86), smoothstep(-.15, .6, R.y)) * (.035 + .42 * rim * rim));
   c += vC * trans * (.25 + rim) * (1. - raw);
   if (vPart > .5) c += uGlow * (.35 + .9 * rim);
   vec3 q = uInner - vW; c += body * uInnerC * max(dot(N, normalize(q)), 0.) / (1. + dot(q, q) * .5);

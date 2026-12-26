@@ -48,7 +48,7 @@ const boulder = (() => {
   const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.Float32BufferAttribute(nor, 3)); tint(g, stone({ col: "#2fae7c", dark: "#0a5e40", raw: 1 }));
   const c = new THREE.SphereGeometry(1, 44, 28, 1.5 * PI), q = c.attributes.position, e = new THREE.Vector3();          // its seam is at the back
   for (let i = 0; i < q.count; i++) { n.fromBufferAttribute(q, i); e.set(n.x * R[0], n.y * R[1], n.z * R[2]); let k = 1; for (const [x, y, z, h] of planes) { const d = e.x * x + e.y * y + e.z * z; if (d > 0) k = Math.min(k, h / d); }
-    e.multiplyScalar(k * (1.05 + .03 * Math.sin(n.x * 11 + 2) * Math.sin(n.y * 13) + .025 * Math.sin(n.z * 17 + n.y * 9))); q.setXYZ(i, e.x, e.y, e.z); }
+    e.multiplyScalar(k * (1.1 + .03 * Math.sin(n.x * 11 + 2) * Math.sin(n.y * 13) + .025 * Math.sin(n.z * 17 + n.y * 9))); q.setXYZ(i, e.x, e.y, e.z); }
   c.computeVertexNormals();
   tint(c, stone({ col: "#20241d", raw: 1 })); const u = { uOpen: { value: .3 }, uCut: { value: 3 }, uEdge: { value: 2.2 }, uPeek: { value: PEEK }, uEng: { value: eng } };
   const rock = new THREE.Mesh(g, carve({ TITLE: 1, ROCK: 1 }, u, THREE.DoubleSide)), coat = new THREE.Mesh(c, carve({ TITLE: 1, COAT: 1 }, u)), o = G(rock, coat); rock.layers.enable(1); o.position.y = 1.44; o.u = u; o.coat = coat; return o;
@@ -367,10 +367,17 @@ play(150, 177, B => {
   doorKnock(c + 28, [c + 29, c + 30, c + 31], c + 34, i === 2 ? 396.4 : c + 38);
 });
 
+// The mop's head stays on the floor and reaches the end of each stroke on the beat. The handle leans from there to his hands, which hold fixed places on it.
+const UP = new THREE.Vector3(0, 1, 0);
+function sweep(B) {
+  const w = Math.cos(B * PI), foot = new THREE.Vector3(.04 + .4 * w, 0, .84), along = new THREE.Vector3(.06 + .1 * w, 1.0, .5).sub(foot).normalize(), lean = Math.hypot(along.x, along.z); foot.y = .03 + .13 * Math.abs(along.x) + .03 * lean;
+  man.up.rotation.set(.06, .16 * w, 0); man.sing(0); man.up.updateMatrix(); const inv = man.up.matrix.clone().invert(), grip = s => foot.clone().addScaledVector(along, s).applyMatrix4(inv).toArray(); man.reach(grip(.76), grip(1.06));
+  man.o.updateWorldMatrix(true, false); mop.visible = true; mop.scale.copy(man.o.scale); mop.position.copy(foot).applyMatrix4(man.o.matrixWorld); mop.quaternion.setFromUnitVectors(UP, along).premultiply(man.o.quaternion);
+}
 // Break: the manager mops while the two masters train, one move a beat, mirroring each other
 k(215, "bow", -1.0, .25, .2, .8); k(217, "horse", -1.0, .25, .2); k(218, "palms", -1.05, .2, .2, .6); k(219, "-block", -1.0, .1, .2, .5); k(220, "sweep", -1.05, .1, .2, .6); k(221, "gather", -1.0, .1, .2, .5); k(222, "sun", -1.0, .1, .2, .6, { leap: .45 }); k(223, "horse"); k(224, "bow", -1.0, .3, .2, .6); cam(215, 4.9, 0, 1.45);
 ck(215, "bow", 1.05, -.25, .3); ck(217, "ready", 1.05, -.2, .3); ck(218, "-lash", 1.05, -.1, .3, .6); ck(219, "rise", 1.05, 0, .3, .5); ck(220, "open", 1.05, 0, .3, .7, { spin: 1 }); ck(221, "coil", 1.05, 0, .3, .5); ck(222, "sky", 1.05, 0, .3, .6, { spin: -1, leap: .45 }); ck(223, "ready"); ck(224, "bow", 1.05, -.3, .3, .6);
-play(213, 227, B => { if (B > 223) fx.face = "smile"; if (lift(man.o, B, 217, 224.6, 0, -1.4, 0, .95)) { const w = Math.sin(B * PI); man.up.rotation.set(.1, 0, 0); man.sing(0); man.reach([.02 + .18 * w, .72, .5], [.1 + .12 * w, 1.0, .46]); mop.visible = true; man.up.updateWorldMatrix(true, false); mop.position.set(.06 + .1 * w, -.02, .62).applyMatrix4(man.up.matrixWorld); mop.rotation.set(0, 0, w * .3); mop.scale.setScalar(1); } if (B < 226) master(B, 215, 257); spot("spark", 0, 2.2, .6); });
+play(213, 227, B => { if (B > 223) fx.face = "smile"; if (lift(man.o, B, 217, 224.6, 0, -1.4, 0, .95)) { sweep(B); } if (B < 226) master(B, 215, 257); spot("spark", 0, 2.2, .6); });
 // Break: they leap from Toronto and fly to Shanghai over the clouds, he in a flying kick, she on her violin
 k(227, "horse", -.85, .15, .2, .8); k(228.5, "gather", -.85, .1, .2); [230, 232, 234, 236, 238, 240].forEach((b, i) => k(b, i % 2 ? "soar2" : "soar", -.7, .1, .2, i ? .7 : 1, { spin: i === 3 ? 1 : 0 })); k(242, "fly", -.8, .15, .2, .7); k(244, "gather", -.9, .2, .2, .6); hit(244, -.9, .1, .5, "spark", 1.6);
 ck(227, "ready", .95, 0, .25, .8); ck(228.5, "coil", .95, 0, .25); ck(230, "rest", 1.0, .2, .25, 1); ck(244, "coil", .3, .1, -.6, 1.6); cam(227, 4.7, 0, 1.6); cam(231, 4.9, 0, 2.0, 0, 1.5); cam(244, 4.7, 0, 1.7, 0, 1);
