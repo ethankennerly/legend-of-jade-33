@@ -551,7 +551,7 @@ function drawHint(now, T) {
 }
 
 // ---------- frame ----------
-const tablet = new Tablet(BRUSH, wood, brass);
+const tablet = new Tablet(BRUSH, wood, brass); tablet.first = LINES[0];
 // The stage and the tablet each get their own space, so words never cover the story: tablet below, or beside it on a phone held sideways.
 let area = { x: 0, y: 0, w: innerWidth, h: innerHeight };
 function look(T, now) {
@@ -603,8 +603,9 @@ function frame() {
   renderer.setViewport(0, 0, 8, 8); renderer.render(scene, camera); fit(); trial.removeFromParent(); all.forEach(o => { o.visible = false; }); cull.forEach(o => { o.frustumCulled = true; }); }
 built.end = Math.round(performance.now());
 frame(); requestAnimationFrame(() => $("curtain").classList.add("open"));
+removeEventListener("pointerdown", early); for (let i = 0; i < Math.min(2, early.n); i++) tap();      // touches made while loading count too; the third stays, because it starts the song
 
-window.card = { built, get busy() { return busy * 1000; }, get ratio() { return ratio; }, story: () => focus.kind, song, tap, jade, get phase() { return phase; }, get edge() { return edge; }, get carved() { return Object.keys(carved).length; }, get ready() { return !!eng.ready; }, time: () => songTime(wall0()), hintOn: () => hint.style.opacity === "1",
+window.card = { built, get busy() { return busy * 1000; }, get ratio() { return ratio; }, story: () => focus.kind, song, tap, jade, get phase() { return phase; }, get edge() { return edge; }, get carved() { return Object.keys(carved).length; }, get ready() { return !!eng.ready && !!tablet.warm; }, time: () => songTime(wall0()), hintOn: () => hint.style.opacity === "1",
   still(p, T, parts = 0) { $("curtain").style.display = "none"; still = true; phase = p; since = wall0() - 10; idle = wall0() - 10; carved = Object.fromEntries(PARTS.slice(0, parts).map(q => [q, 0])); render(T, wall0()); },
   pose(T) { still = true; $("curtain").style.display = "none"; phase = 3; look(T, 0); perform(T, 0); scene.updateMatrixWorld(true); return [jade.handL, jade.handR, jade.footL, jade.footR].map(h => h.getWorldPosition(new THREE.Vector3()).toArray()); },
   offbeat: () => [...KEYS, ...CKEYS, ...HITS.map(h => [h.b, "hit"])].filter(q => q[0] > 0 && q[0] * 2 % 1).map(q => q[0] + " " + q[1]),

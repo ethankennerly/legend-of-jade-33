@@ -15,7 +15,7 @@ export class Tablet {
     this.cam = new THREE.OrthographicCamera(0, 1, 1, 0, .1, 50); this.cam.position.z = 20;
     this.face = stone({ col: "#d3d2c3", dark: "#b9baab", trans: .03, vein: .1, gloss: .7 });
     this.canvas = document.createElement("canvas"); this.x = this.canvas.getContext("2d"); this.o = new THREE.Group(); this.scene.add(this.o); this.key = "";
-    this.img = new Image(); this.img.onload = () => { this.key = ""; this.ok = true; }; this.img.src = brush.src;
+    const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0); this.img = c; this.key = ""; this.ok = true; }; img.src = brush.src;      // unpacked once, and kept
   }
   fit(W, H, safe, ratio) {
     const aside = W / H > 1.45 && H < 560, m = Math.max(8, Math.min(W, H) * .022), w = aside ? Math.min(W * .37, 380) : Math.min(W - 2 * m, Math.max(860, W * .5)), h = aside ? Math.min(H - 2 * m, w * .92) : clamp(H * .18, Math.min(108, H * .24), 210);
@@ -42,7 +42,8 @@ export class Tablet {
     return { ...best, box, gap };
   }
   render(renderer, line, T, up) {
-    this.o.visible = up > 0; if (!up) return;
+    const rehearse = !up && this.ok && !this.warm; this.o.visible = up > 0 || rehearse; if (!this.o.visible) return;
+    if (rehearse) { this.warm = true; line = this.first; T = line[0] + 1; up = -9; this.o.traverse(q => { q.frustumCulled = false; }); }      // paint the first line once, far off screen, so it cannot stall the song
     this.o.position.set(this.home[0], this.home[1] - this.drop * (1 - up) ** 2, 0);
     if (this.ok) {
       const dry = line ? 1 - ramp(T, line[1] - .3, line[1]) : 0, wet = line ? line[3].map(t => Math.round(clamp((T - t + .1) / .3) * 8) / 8) : [], key = line ? line[2] + wet.map(v => v.toFixed(2)) + dry.toFixed(2) : "none";

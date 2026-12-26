@@ -36,7 +36,8 @@
   <circle cx="100" cy="118" r="17" fill="none" stroke="#f8f2e2" stroke-width="2.4" stroke-dasharray="6 4.68" stroke-linecap="round"/></svg></div>
 <script id="audio" type="text/plain">__AUDIO__</script>
 <script>window.CARD = __DATA__;</script>
-<script>function show() { __SCRIPT__ }
+<script>function early() { early.n++; } early.n = 0; addEventListener("pointerdown", early);
+function show() { __SCRIPT__ }
 requestAnimationFrame(() => setTimeout(show, 30));</script>
 </body>
 </html>
