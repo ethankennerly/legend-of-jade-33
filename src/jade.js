@@ -1,6 +1,6 @@
 // Jade the hero: a jointed jade figurine posed by where his hands and feet reach.
 import * as THREE from "three";
-import { S, jade, ball, cap, ring, lathe, tube, M, G, Limb, clamp, lerp, ramp } from "./stone.js";
+import { S, LIGHT, jade, ball, cap, ring, lathe, tube, M, G, J, Limb, clamp, lerp, ramp } from "./stone.js";
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
@@ -73,12 +73,12 @@ export const PARTS = ["head", "armR", "chest", "armL", "legs", "robe"];
 
 export class Jade {
   constructor() {
-    const mt = this.mat = { head: jade({ col: "#43bf8b", dark: "#178a60", amp: .14 }), armL: jade({ col: "#37b581", dark: "#0e7350" }), armR: jade({ col: "#37b581", dark: "#0e7350" }),
-      chest: jade(), legs: jade({ col: "#12734d", dark: "#053c28" }), robe: jade({ col: "#15835a", dark: "#05482f" }) };
+    const mt = this.mat = { head: jade({ col: "#43bf8b", dark: "#178a60", part: 1 }), armR: jade({ col: "#37b581", dark: "#0e7350", part: 2 }), armL: jade({ col: "#37b581", dark: "#0e7350", part: 4 }),
+      chest: jade({ part: 3 }), legs: jade({ col: "#12734d", dark: "#053c28", part: 5 }), robe: jade({ col: "#15835a", dark: "#05482f", part: 6 }) }, hair = jade({ col: "#8f5530", dark: "#4a2a16", vein: .05, trans: .06, part: 1 });
     this.o = new THREE.Group(); this.root = new THREE.Group(); this.o.add(this.root);
 
     // torso and vest, with carved lapels, chest and shoulders
-    this.torso = new THREE.Group();
+    this.torso = J(new THREE.Group());
     const trunk = M(lathe([[0, -.06], [.31, -.05], [.33, .1], [.37, .3], [.47, .52], [.5, .68], [.42, .8], [.2, .88], [.17, .98], [0, .98]]), mt.chest); trunk.scale.z = .72;
     this.torso.add(trunk);
     for (const s of [-1, 1]) {
@@ -92,13 +92,13 @@ export class Jade {
     this.torso.add(this.sash);
 
     // the power at his heart: a carnelian medal cut with his age
-    this.medal = G(M(new THREE.CylinderGeometry(.2, .2, .07, 40), S.carnelian, [0, 0, 0], 1, [Math.PI / 2, 0, 0]), M(ring(.2, .026), S.gold, [0, 0, .02]));
+    this.medal = J(G(M(new THREE.CylinderGeometry(.2, .2, .07, 24), S.carnelian, [0, 0, 0], 1, [Math.PI / 2, 0, 0]), M(ring(.2, .026), S.gold, [0, 0, .02])));
     this.medal.position.set(0, .58, .37); this.torso.add(this.medal);
 
     // head: smooth on top, short beard, wide grin
-    this.head = new THREE.Group();
-    const skull = ball.clone(); skull.scale(.47, .5, .47); this.head.add(M(skull, mt.head));
-    const bg = new THREE.SphereGeometry(1, 56, 40), q = bg.attributes.position;
+    this.head = J(new THREE.Group());
+    this.head.add(M(new THREE.SphereGeometry(1, 30, 20), mt.head, [0, 0, 0], [.47, .5, .47]));
+    const bg = new THREE.SphereGeometry(1, 36, 26), q = bg.attributes.position;
     for (let i = 0; i < q.count; i++) {
       const x = q.getX(i), y = q.getY(i), z = q.getZ(i);
       const inside = ramp(-.56 + .6 * Math.abs(x) - y, -.05, .05) * ramp(z, .0, .16);
@@ -106,38 +106,38 @@ export class Jade {
       q.setXYZ(i, x * .47 * k, y * .5 * k, z * .47 * k);
     }
     bg.computeVertexNormals();
-    this.beard = M(bg, jade({ col: "#8f5530", dark: "#4a2a16", amp: 0, vein: .05, trans: .06 })); this.head.add(this.beard);
+    this.head.add(M(bg, hair));
     for (const s of [-1, 1]) this.head.add(M(ball, mt.head, [s * .47, 0, -.02], [.07, .12, .08]));
     this.head.add(M(ball, mt.head, [0, -.03, .47], [.065, .085, .075]));
     this.face = new THREE.Group(); this.eyes = []; this.brows = [];
     for (const s of [-1, 1]) {
-      const e = G(M(ball, S.obsidian, [0, 0, 0], [.05, .066, .03]), M(ball, S.whiteJade, [.018, .024, .026], .014));
+      const e = J(G(M(ball, S.obsidian, [0, 0, 0], [.05, .066, .03]), M(ball, S.whiteJade, [.018, .024, .026], .014)));
       e.position.set(s * .17, .08, .435); e.rotation.y = s * .35; this.eyes.push(e); this.face.add(e);
-      this.face.add(M(tube([[s * .015, -.115, .468], [s * .1, -.122, .458], [s * .19, -.175, .415]], .021, 12), this.beard.material));
-      const brow = G(M(tube([[-s * .1, -.015, .02], [0, .02, 0], [s * .1, -.02, -.05]], .026, 12), this.beard.material)); brow.position.set(s * .175, .215, .43); this.brows.push(brow); this.face.add(brow);
+      this.face.add(M(tube([[s * .015, -.115, .468], [s * .1, -.122, .458], [s * .19, -.175, .415]], .021, 5), hair));
+      const brow = J(G(M(tube([[-s * .1, -.015, .02], [0, .02, 0], [s * .1, -.02, -.05]], .026, 5), hair))); brow.position.set(s * .175, .215, .43); this.brows.push(brow); this.face.add(brow);
     }
     const sm = new THREE.Shape(); sm.moveTo(-.17, .02); sm.quadraticCurveTo(0, -.045, .17, .02); sm.quadraticCurveTo(.02, -.2, -.17, .02);
-    const sg = new THREE.ExtrudeGeometry(sm, { depth: .03, bevelSize: .012, bevelThickness: .012, bevelSegments: 2, curveSegments: 16 });
+    const sg = new THREE.ExtrudeGeometry(sm, { depth: .03, bevelSize: .012, bevelThickness: .012, bevelSegments: 1, curveSegments: 9 });
     const sq = sg.attributes.position; for (let i = 0; i < sq.count; i++) sq.setZ(i, sq.getZ(i) - 1.15 * sq.getX(i) ** 2);
     sg.computeVertexNormals();
-    this.smile = M(sg, S.whiteJade, [0, -.17, .455], 1, [.2, 0, 0]); this.face.add(this.smile);
-    this.set = M(tube([[-.12, -.03, -.035], [0, 0, 0], [.12, -.03, -.035]], .017, 14), S.obsidian, [0, -.2, .475]); this.face.add(this.set);
-    this.shout = G(M(ball, S.obsidian, [0, 0, 0], [.11, .085, .035]), M(cap(.02, .1), S.whiteJade, [0, .05, .025], 1, [0, 0, Math.PI / 2]), M(ball, S.carnelian, [0, -.045, .012], [.06, .03, .03])); this.shout.position.set(0, -.225, .45); this.face.add(this.shout);
+    this.smile = J(M(sg, S.whiteJade, [0, -.17, .455], 1, [.2, 0, 0])); this.face.add(this.smile);
+    this.set = J(M(tube([[-.12, -.03, -.035], [0, 0, 0], [.12, -.03, -.035]], .017, 5), S.obsidian, [0, -.2, .475])); this.face.add(this.set);
+    this.shout = J(G(M(ball, S.obsidian, [0, 0, 0], [.11, .085, .035]), M(cap(.02, .1), S.whiteJade, [0, .05, .025], 1, [0, 0, Math.PI / 2]), M(ball, S.carnelian, [0, -.045, .012], [.06, .03, .03]))); this.shout.position.set(0, -.225, .45); this.face.add(this.shout);
     this.head.add(this.face);
 
     this.armL = new Limb(mt.armL, .125, .1, .4, .4, 1.12); this.armR = new Limb(mt.armR, .125, .1, .4, .4, 1.12);
     this.legL = new Limb(mt.legs, .17, .14, .43, .43); this.legR = new Limb(mt.legs, .17, .14, .43, .43);
-    const fist = mat => G(M(ball, mat, [0, 0, 0], [.145, .14, .15]), M(cap(.035, .1), mat, [0, .02, .13], 1, [0, 0, 1.3]));
-    const shoe = () => G(M(ball, mt.robe, [0, .06, .09], [.14, .1, .24]), M(ball, mt.legs, [0, .1, 0], [.135, .12, .14]));
+    const fist = mat => J(G(M(ball, mat, [0, 0, 0], [.145, .14, .15]), M(cap(.035, .1), mat, [0, .02, .13], 1, [0, 0, 1.3])));
+    const shoe = () => J(G(M(ball, mt.robe, [0, .06, .09], [.14, .1, .24]), M(ball, mt.legs, [0, .1, 0], [.135, .12, .14])));
     this.handL = fist(mt.armL); this.handR = fist(mt.armR); this.solids = [];
-    this.claws = [this.handL, this.handR].map(h => { const c = G(...[-1, 0, 1].map(i => M(new THREE.ConeGeometry(.026, .14, 10), S.gold, [i * .065, -.05, .16], 1, [Math.PI / 2 + .6, 0, 0]))); h.add(c); return c; });
-    this.tail = G(M(tube([[0, 0, 0], [-.3, -.2, -.12], [-.66, -.14, -.16], [-.86, .16, -.14], [-.76, .5, -.12], [-.9, .78, -.1]], .055, 40), mt.robe), M(ball, S.gold, [-.9, .8, -.1], .075)); this.tail.position.set(0, .02, -.22); this.torso.add(this.tail); this.footL = shoe(); this.footR = shoe();
+    this.claws = [this.handL, this.handR].map(h => { const c = J(G(...[-1, 0, 1].map(i => M(new THREE.ConeGeometry(.026, .14, 5), S.gold, [i * .065, -.05, .16], 1, [Math.PI / 2 + .6, 0, 0])))); h.add(c); return c; });
+    this.tail = J(G(M(tube([[0, 0, 0], [-.3, -.2, -.12], [-.66, -.14, -.16], [-.86, .16, -.14], [-.76, .5, -.12], [-.9, .78, -.1]], .055, 14), mt.robe), M(ball, S.gold, [-.9, .8, -.1], .075))); this.tail.position.set(0, .02, -.22); this.torso.add(this.tail); this.footL = shoe(); this.footR = shoe();
     this.root.add(this.torso, this.head, this.armL.o, this.armR.o, this.legL.o, this.legR.o, this.handL, this.handR, this.footL, this.footR);
 
     // snow that settles on him
-    const capG = new THREE.SphereGeometry(1, 28, 14, 0, 7, 0, 1.25);
+    const capG = new THREE.SphereGeometry(1, 18, 7, 0, 2 * Math.PI, 0, 1.25);
     this.snow = [M(capG, S.snow, [0, .1, 0], [.43, .47, .43]), M(ball, S.snow, [-.47, .82, 0], [.21, .12, .19]), M(ball, S.snow, [.47, .82, 0], [.21, .12, .19])];
-    this.head.add(this.snow[0]); this.torso.add(this.snow[1], this.snow[2]);
+    this.snow.forEach(J); this.head.add(this.snow[0]); this.torso.add(this.snow[1], this.snow[2]);
     this.raw = Object.fromEntries(PARTS.map(p => [p, 1]));
   }
 
@@ -191,8 +191,7 @@ export class Jade {
     }
     this.handL.position.copy(this.armL.end); this.handR.position.copy(this.armR.end);
 
-    for (const p of PARTS) this.mat[p].u.uRaw.value = this.raw[p];
-    this.beard.material.u.uRaw.value = this.raw.head;
+    PARTS.forEach((p, i) => { LIGHT.uRaws.value[i + 1] = this.raw[p]; });
     const done = 1 - this.raw.head, t = clamp(key.t(0));         // the face is only slits until it is carved
     let f = fx.face ? FACES[fx.face] : mix(faceOf(key.from), faceOf(key.to), t); if (!fx.face && f[4] > .5) f = mix(f, FACES.stern, ramp(key.after, .6, 1.1));
     const big = v => Math.max(.001, v), seen = v => ramp(v, .35, .65);
@@ -204,7 +203,7 @@ export class Jade {
     this.snow.forEach((s, i) => { const u = fx.snow || 0; s.visible = u > .02; s.scale.set(...[[.43, .47, .43], [.21, .12, .19], [.21, .12, .19]][i].map((v, j) => v * (j === 1 ? u : .55 + .45 * u) * 1.12)); });
     const power = fx.medal || 0; this.medal.visible = power > .02; this.medal.scale.setScalar(Math.max(.001, power)); this.medal.position.z = .36 + .05 * power;
     const glow = fx.glow || 0;
-    for (const m of [...PARTS.map(p => this.mat[p]), this.beard.material]) m.u.uGlow.value.setRGB(1.0 * glow, .72 * glow, .2 * glow);
+    LIGHT.uGlow.value.setRGB(1.0 * glow, .72 * glow, .2 * glow);
     this.o.updateMatrixWorld(true);
   }
   part(p) {                                                     // where the hint points for each part

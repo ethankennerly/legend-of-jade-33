@@ -1,20 +1,19 @@
 // Lyrics as dishu, the water calligraphy brushed on paving stones in Chinese parks: each word is painted as it is sung, then dries.
 import * as THREE from "three";
-import { stone, M, G, clamp, ramp } from "./stone.js";
+import { stone, bake, M, G, clamp, ramp } from "./stone.js";
 
 const UNIT = 100;                                               // pixels per scene unit
 // A plaque with scooped corners.
 function plaque(w, h, c, d, mat) {
   const s = new THREE.Shape(), a = w / 2, b = h / 2, q = Math.PI / 2;
   s.moveTo(-a + c, -b); s.lineTo(a - c, -b); s.absarc(a, -b, c, 2 * q, q, true); s.lineTo(a, b - c); s.absarc(a, b, c, 3 * q, 2 * q, true); s.lineTo(-a + c, b); s.absarc(-a, b, c, 4 * q, 3 * q, true); s.lineTo(-a, -b + c); s.absarc(-a, -b, c, q, 0, true);
-  return M(new THREE.ExtrudeGeometry(s, { depth: d, bevelSize: .03, bevelThickness: .03, bevelSegments: 4, curveSegments: 14 }), mat);
+  return M(new THREE.ExtrudeGeometry(s, { depth: d, bevelSize: .03, bevelThickness: .03, bevelSegments: 2, curveSegments: 5 }), mat);
 }
 export class Tablet {
-  constructor(brush, env, wood, brass) {
-    this.brush = brush; this.wood = wood; this.brass = brass; this.scene = new THREE.Scene(); this.scene.environment = env; this.scene.environmentIntensity = .3;
+  constructor(brush, wood, brass) {
+    this.brush = brush; this.wood = wood; this.brass = brass; this.scene = new THREE.Scene();
     this.cam = new THREE.OrthographicCamera(0, 1, 1, 0, .1, 50); this.cam.position.z = 20;
-    const sun = new THREE.DirectionalLight("#fff0d8", 2.5); sun.position.set(-3, 5, 7); this.scene.add(sun);
-    this.face = stone({ col: "#d3d2c3", dark: "#b9baab", trans: .03, vein: .1, gloss: .55, coat: .1, scale: 1.2 });
+    this.face = stone({ col: "#d3d2c3", dark: "#b9baab", trans: .03, vein: .1, gloss: .7 });
     this.canvas = document.createElement("canvas"); this.x = this.canvas.getContext("2d"); this.o = new THREE.Group(); this.scene.add(this.o); this.key = "";
     this.img = new Image(); this.img.onload = () => { this.key = ""; this.ok = true; }; this.img.src = brush.src;
   }
@@ -25,11 +24,10 @@ export class Tablet {
     this.o.traverse(q => { if (q.geometry) q.geometry.dispose(); }); this.o.clear(); this.tex?.dispose();
     const u = w / UNIT, v = h / UNIT, c = Math.min(.18, v * .14), rim = Math.min(.09, v * .07);
     const back = plaque(u - .06, v - .06, c, .12, this.wood), line = plaque(u - 2 * rim - .06, v - 2 * rim - .06, c, .03, this.brass), slab = plaque(u - 2 * rim - .12, v - 2 * rim - .12, c, .05, this.face); line.position.z = .14; slab.position.z = .17;
-    for (const q of [back, line, slab]) q.castShadow = q.receiveShadow = false;
-    this.inner = { w: w - 2 * rim * UNIT - (w < 340 ? 10 : 26), h: h - 2 * rim * UNIT - 24 }; const edge = this.edge = 9; this.dpr = Math.max(1.5, ratio); this.canvas.width = Math.round((this.inner.w + 2 * edge) * this.dpr); this.canvas.height = Math.round((this.inner.h + 2 * edge) * this.dpr);
+    this.inner = { w: w - 2 * rim * UNIT - (w < 340 ? 10 : 26), h: h - 2 * rim * UNIT - 24 }; const edge = this.edge = 9; this.dpr = clamp(ratio, 1, 2); this.canvas.width = Math.round((this.inner.w + 2 * edge) * this.dpr); this.canvas.height = Math.round((this.inner.h + 2 * edge) * this.dpr);
     this.tex = new THREE.CanvasTexture(this.canvas); this.tex.colorSpace = THREE.SRGBColorSpace; this.tex.generateMipmaps = false; this.tex.minFilter = THREE.LinearFilter;
     const wet = new THREE.Mesh(new THREE.PlaneGeometry((this.inner.w + 2 * edge) / UNIT, (this.inner.h + 2 * edge) / UNIT), new THREE.MeshBasicMaterial({ map: this.tex, transparent: true, toneMapped: false })); wet.position.z = .4;
-    this.o.add(G(back, line, slab, wet)); this.home = [cx / UNIT, cy / UNIT]; this.drop = (cy + h) / UNIT; this.rows = aside ? 5 : 3; this.key = "";
+    this.o.add(G(back, line, slab), wet); bake(this.o, false); this.home = [cx / UNIT, cy / UNIT]; this.drop = (cy + h) / UNIT; this.rows = aside ? 5 : 3; this.key = "";
     return aside ? { x: cx + w / 2, y: 0, w: W - (cx + w / 2), h: H } : { x: 0, y: 0, w: W, h: H - (cy + h / 2) };
   }
   // Try every way to break the line into rows and keep the one with the largest letters.
@@ -47,7 +45,7 @@ export class Tablet {
     this.o.visible = up > 0; if (!up) return;
     this.o.position.set(this.home[0], this.home[1] - this.drop * (1 - up) ** 2, 0);
     if (this.ok) {
-      const dry = line ? 1 - ramp(T, line[1] - .3, line[1]) : 0, wet = line ? line[3].map(t => clamp((T - t + .1) / .3)) : [], key = line ? line[2] + wet.map(v => v.toFixed(2)) + dry.toFixed(2) : "none";
+      const dry = line ? 1 - ramp(T, line[1] - .3, line[1]) : 0, wet = line ? line[3].map(t => Math.round(clamp((T - t + .1) / .3) * 8) / 8) : [], key = line ? line[2] + wet.map(v => v.toFixed(2)) + dry.toFixed(2) : "none";
       if (key !== this.key) {
         this.key = key; const x = this.x, d = this.dpr; x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, this.canvas.width, this.canvas.height);
         if (line) {

@@ -1,4 +1,4 @@
-"""Build index.html, one file holding the song, the lettering and the 3D toys.
+"""Build index.html (which plays song.mp3 from beside it) and one-file.html (which carries the song inside).
 
 usage: .venv/bin/python tools/build.py      (reads song.mp3; see README.md for setup)
 """
@@ -87,8 +87,10 @@ if bundle.returncode:
     sys.exit(bundle.stderr)
 data = {"LINES": lines, "BEAT": {"period": 60 / 115, "offset": .482}, "ENGRAVING": data_uri(engraving), "SEAL": data_uri(seal), "BRUSH": brush}
 html = (here / "src/card.html").read_text()
-for key, val in {"__DATA__": json.dumps(data), "__SCRIPT__": bundle.stdout.replace("</script", "<\\/script"), "__AUDIO__": base64.b64encode(song.read_bytes()).decode()}.items():
+for key, val in {"__DATA__": json.dumps(data), "__SCRIPT__": bundle.stdout.replace("</script", "<\\/script")}.items():
     assert html.count(key) == 1, key
     html = html.replace(key, val)
-(here / "index.html").write_text(html)
-print(f"{len(lines)} lyric lines, first {lines[0][:2]}, last {lines[-1][:2]}; built {len(html) // 1000} KB")
+# index.html plays song.mp3 from beside it, so the page opens fast; one-file.html carries the song inside, for sending as a single file
+(here / "index.html").write_text(html.replace("__AUDIO__", ""))
+(here / "one-file.html").write_text(html.replace("__AUDIO__", base64.b64encode(song.read_bytes()).decode()))
+print(f"{len(lines)} lyric lines, first {lines[0][:2]}, last {lines[-1][:2]}; page {len(html) // 1000} KB, song {song.stat().st_size // 1000} KB beside it")

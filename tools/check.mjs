@@ -1,4 +1,4 @@
-// Checks the built card in Chrome. usage: node check.mjs CARD.html OUTDIR play | a | b | c | d | e | f | g | h | sizes | motion | clip
+// Checks the built card in Chrome. usage: node check.mjs CARD.html OUTDIR play | a | b | c | d | e | f | g | h | sizes | motion | clip | cost | pop
 // A letter photographs one share of the scenes, so they can run side by side; "play" taps through the card for real.
 import { spawn, execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const [cardPath, out, mode] = process.argv.slice(2), port = 9370 + ["a", "b", "c", "d", "e", "f", "g", "h", "sizes", "motion", "play", "clip"].indexOf(mode);
+const [cardPath, out, mode] = process.argv.slice(2), port = 9370 + ["a", "b", "c", "d", "e", "f", "g", "h", "sizes", "motion", "play", "clip", "cost", "pop"].indexOf(mode);
 mkdirSync(out, { recursive: true });
 const chrome = spawn("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), "jade-chrome-"))}`,
   "--no-first-run", "--mute-audio", "--window-size=405,720", "about:blank"], { stdio: "ignore" });
@@ -48,6 +48,17 @@ try {
       return out; })()`);
     check("no limb jumps anywhere in the song", !jumps.length, jumps.length + " " + jumps.slice(0, 24).join(" | "));
     const off = await ev("card.offbeat()"); check("every move and blow lands on a beat or half-beat", !off.length, off.slice(0, 20).join(" | "));
+  } else if (mode === "cost") {                                 // what an old tablet has to pay for each frame
+    const nav = await ev("(() => { const n = performance.getEntriesByType('navigation')[0]; return Math.round(n.domContentLoadedEventEnd) + ' ms to ready'; })()"); console.log("load", nav);
+    let worst = [0, 0]; for (const [name, b, p] of [["title", 0, 0], ["opening", 6.1, 3], ["rats", 17, 3], ["mold", 29, 3], ["door", 49, 3], ["snow", 82, 3], ["books", 99.5, 3], ["duet", 115, 3], ["trio", 155.5, 3], ["water", 184, 3], ["cat", 189, 3], ["fire", 203, 3], ["flight", 235, 3], ["dumplings", 249, 3], ["campfire", 263, 3], ["ally", 337, 3], ["final", 400, 3]]) {
+      const c = await ev(`card.cost(${Math.max(0, .482 + b * 60 / 115)}, ${p})`); worst = [Math.max(worst[0], c.calls), Math.max(worst[1], c.triangles)]; console.log(name.padEnd(10), String(c.calls).padStart(4), "draws", String(Math.round(c.triangles / 1000)).padStart(5) + "k triangles", String(c.ms).padStart(6), "ms script", c.programs, "programs", JSON.stringify(c.by)); }
+    check("light enough for a 2017 tablet: at most 150 draws and 90k triangles", worst[0] <= 150 && worst[1] <= 90000, worst.join(" / "));
+  } else if (mode === "pop") {                                  // nothing may appear, vanish or jump in plain sight (the guitar swings from behind his back; the rocks are punched to pieces)
+    const bad = await ev(`(() => { const names = card.names(), out = [], n = 30 * 209; let p = card.seen(2.7); for (let i = 82; i <= n; i++) { const q = card.seen(i / 30), at = ((i / 30 - .482) * 115 / 60).toFixed(1), nm = k => names[k] || k;
+      const open = v => v[3] > .25 && Math.abs(v[4]) < .72 && Math.abs(v[5]) < .8, xy = v => v.slice(4).map(x => x.toFixed(2)).join();
+      for (const k in q) { if (!p[k]) { if (open(q[k]) && nm(k) !== "guitar") out.push(at + " " + nm(k) + " appears at " + xy(q[k])); } else if (Math.hypot(q[k][0] - p[k][0], q[k][1] - p[k][1], q[k][2] - p[k][2]) > 1 && Math.min(q[k][3], p[k][3]) > .25) out.push(at + " " + nm(k) + " jumps"); }
+      for (const k in p) if (!q[k] && open(p[k]) && !["guitar", "rock"].includes(nm(k))) out.push(at + " " + nm(k) + " vanishes at " + xy(p[k])); p = q; } return out; })()`);
+    console.log(bad.join(" | ")); check("nothing pops in, out or about", !bad.length, bad.length);
   } else if (mode === "clip") {                                 // hands and feet touch things; they never pass through them
     const deep = await ev(`(() => { const m = {}; for (let b = 4; b < 400; b += .1) for (const c of card.clip(.482 + b * 60 / 115)) { const k = c.replace(/ \\S+$/, "") + " at beats " + Math.floor(b / 4) * 4, d = +c.split(" ").pop(); if (!(m[k]?.[0] > d)) m[k] = [d, b.toFixed(1)]; } return Object.entries(m).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => k + ": " + v.join(" deep at ")); })()`);
     check("no hand or foot cuts through a door, foe or guitar", !deep.length, deep.length + "\n  " + deep.slice(0, 40).join("\n  "));
@@ -57,6 +68,7 @@ try {
       d: [186, 187, 187.8, 188, 189, 190, 191, 192, 193.3, 194], e: [210.2, 212.5, 218.1, 220.1, 222, 231, 235, 240, 244, 249], f: [253.5, 256.2, 268.1, 269.5, 290, 330.1, 338, 347, 352, 401] };
     const sheets = Object.fromEntries(Object.entries(beats).map(([n, l]) => [n, l.map(b => [3, .482 + b * 60 / 115, n === "a" ? 3 : 6])]));
     sheets.g = [[0, 0, 0], [1, 0, 0], [2, 0, 0], ...[96, 97, 98, 99.5, 100, 101.2, 104].map(b => [3, .482 + b * 60 / 115, 6])];
+    sheets.i = [23.2, 26, 104.8, 105.3, 142.6, 143.4, 14.6, 185.4, 249, 73.2].map(b => [3, .482 + b * 60 / 115, 6]);      // the wall, the guitar swung round, and arrivals half way
     sheets.h = [177.5, 178, 160, 170, 220, 309, 310, 338, 341.5, 352].map(b => [3, .482 + b * 60 / 115, 6]);      // consecutive frames of two moves
     const s = mode;
     for (const [i, [p, T, n]] of sheets[s].entries()) { await ev(`card.still(${p}, ${T}, ${n})`); await sleep(150); await shot(`${s}-${i}.jpg`); }
